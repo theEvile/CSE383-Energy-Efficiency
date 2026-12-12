@@ -23,12 +23,19 @@ from .ingest import DatasetNotFoundError, load_dataset, require_dataset_file, re
 from .models import MODEL_NAMES, get_model, model_parameters
 from .preprocess import LeakageError, TargetDiscretiser
 from .provenance import ProvenanceError, load_metadata, verify_file
-from .split import train_test_indices
+from .split import geometry_group_train_test_indices
 from .validate import DataValidationError, raise_if_invalid, validate_dataframe
 
 
 class FinalTestGateError(RuntimeError):
     """Raised when the test set is requested before the configuration is frozen."""
+
+
+def _assert_split_disjoint(train_idx: list[int], test_idx: list[int]) -> None:
+    """Independent guard: no row index may appear in both partitions."""
+    overlap = set(train_idx) & set(test_idx)
+    if overlap:
+        raise LeakageError(f"Train and test indices overlap ({len(overlap)} rows).")
 
 
 def _prepare(cfg: ProjectConfig, dataset_path: str | Path | None) -> dict[str, Any]:
@@ -38,14 +45,31 @@ def _prepare(cfg: ProjectConfig, dataset_path: str | Path | None) -> dict[str, A
     sha = verify_file(path, metadata=load_metadata(cfg.metadata_path))
     df = load_dataset(cfg, path)
     raise_if_invalid(validate_dataframe(df, cfg))
-    train_idx, test_idx = train_test_indices(len(df), cfg.test_size, cfg.seed)
+    train_idx, test_idx, test_geometry_keys = geometry_group_train_test_indices(
+        df,
+        geometry_columns=("X1", "X2", "X3", "X4", "X5"),
+        test_size=cfg.test_size,
+        seed=cfg.seed,
+    )
+    _assert_split_disjoint(train_idx, test_idx)
     X = df[list(cfg.feature_columns)].astype(float).values.tolist()
     y = df[cfg.target_column].astype(float).tolist()
     disc = TargetDiscretiser().fit_on_split(y, train_idx, test_idx)  # training targets only
     labels = disc.transform(y)  # one fixed threshold for every row
+    _geom_cols = ["X1", "X2", "X3", "X4", "X5"]
+    _geom = df[_geom_cols].astype(float).values.tolist()
+    _keys = [tuple(row) for row in _geom]
+    train_geometry_keys = sorted({_keys[i] for i in train_idx})
+    test_geometry_set = {tuple(float(v) for v in k) for k in test_geometry_keys}
+    train_geometry_set = set(train_geometry_keys)
+    geometry_overlap = len(train_geometry_set & test_geometry_set)
     return {
         "X": [[*r] for r in X], "labels": labels, "threshold": disc.threshold,
-        "train_idx": train_idx, "test_idx": test_idx, "sha256": sha,
+        "train_idx": train_idx, "test_idx": test_idx,
+        "test_geometry_keys": test_geometry_keys,
+        "train_geometry_keys": train_geometry_keys,
+        "geometry_overlap": geometry_overlap,
+        "sha256": sha,
     }
 
 
@@ -68,11 +92,16 @@ def run_training(
     """Fit both models on the training partition. Reports training-side facts only."""
     cfg = config or default_config()
     data = _prepare(cfg, dataset_path)
+    _assert_split_disjoint(data["train_idx"], data["test_idx"])
     train_labels = [data["labels"][i] for i in data["train_idx"]]
     models: dict[str, Any] = {}
     for name in MODEL_NAMES:
         truth, pred = _predict(_fit(name, cfg, data), data, data["train_idx"])
         models[name] = {"train_metrics": classification_metrics(truth, pred)}
+    from .manifest import build_run_manifest, build_split_record
+
+    split_record = build_split_record(data, cfg)
+    manifest = build_run_manifest(cfg, split_data=data)
     return {
         "seed": cfg.seed,
         "dataset_sha256": data["sha256"],
@@ -83,6 +112,8 @@ def run_training(
         "class_distribution_train": class_distribution(train_labels),
         "model_parameters": model_parameters(),
         "models": models,
+        "split": split_record,
+        "manifest": manifest,
         "test_set_evaluated": False,
     }
 

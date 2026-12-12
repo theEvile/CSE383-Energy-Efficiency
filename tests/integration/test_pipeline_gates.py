@@ -8,7 +8,7 @@ import pytest
 
 from cse383_pipeline.config import DecisionGateError, Decisions, ProjectConfig, default_config
 from cse383_pipeline.ingest import DatasetNotFoundError
-from cse383_pipeline.split import train_test_indices
+from cse383_pipeline.split import geometry_group_train_test_indices
 from cse383_pipeline.train import FinalTestGateError, main, run_final_evaluation, run_training
 
 CONFIRMED = Decisions(True, True, True, True)  # test-only; real decisions live in config.py
@@ -59,7 +59,12 @@ def test_end_to_end_on_synthetic_data(tmp_path):
     train = run_training(cfg)
     assert train["test_set_evaluated"] is False
     assert "class_distribution_test" not in train  # test labels untouched at this stage
-    tr_idx, _ = train_test_indices(len(df), cfg.test_size, cfg.seed)
+    tr_idx, _, _ = geometry_group_train_test_indices(
+        df,
+        geometry_columns=("X1", "X2", "X3", "X4", "X5"),
+        test_size=cfg.test_size,
+        seed=cfg.seed,
+    )
     expected = statistics.median(df["Y1"].iloc[tr_idx])
     assert train["threshold_y1"] == pytest.approx(expected)  # training-only median
 
@@ -80,3 +85,25 @@ def test_end_to_end_on_synthetic_data(tmp_path):
 
     with pytest.raises(ProvenanceError, match="mismatch"):
         run_training(cfg)
+
+
+def test_run_training_rejects_overlapping_indices(monkeypatch, tmp_path):
+    """MEDIUM-1: run_training must independently reject overlapping splits."""
+    pd = pytest.importorskip("pandas")
+    pytest.importorskip("sklearn")
+    cfg, df, _csv = _synthetic_project(tmp_path, pd)
+
+    from cse383_pipeline import train as train_mod
+
+    real_prepare = train_mod._prepare
+
+    def leaky_prepare(cfg_, dataset_path_):
+        data = real_prepare(cfg_, dataset_path_)
+        # Inject overlap: make the first test row also a training row.
+        data["train_idx"] = data["train_idx"] + [data["test_idx"][0]]
+        return data
+
+    monkeypatch.setattr(train_mod, "_prepare", leaky_prepare)
+
+    with pytest.raises(train_mod.LeakageError):
+        train_mod.run_training(cfg)
