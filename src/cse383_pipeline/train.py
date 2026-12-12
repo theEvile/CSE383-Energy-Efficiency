@@ -61,7 +61,10 @@ def _predict(model, data: dict[str, Any], idx: list[int]) -> tuple[list[str], li
     return truth, [str(p) for p in model.predict([data["X"][i] for i in idx])]
 
 
-def run_training(config: ProjectConfig | None = None, dataset_path: str | Path | None = None) -> dict[str, Any]:
+def run_training(
+    config: ProjectConfig | None = None,
+    dataset_path: str | Path | None = None,
+) -> dict[str, Any]:
     """Fit both models on the training partition. Reports training-side facts only."""
     cfg = config or default_config()
     data = _prepare(cfg, dataset_path)
@@ -122,7 +125,11 @@ def run_final_evaluation(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="CSE383 classification pipeline entry point.")
-    parser.add_argument("--final-evaluation", action="store_true", help="Score both models on the test set (once).")
+    parser.add_argument(
+        "--final-evaluation",
+        action="store_true",
+        help="Score both models on the test set (once).",
+    )
     parser.add_argument("--confirm-frozen", action="store_true", help="Assert the configuration is frozen.")
     args = parser.parse_args(argv)
     try:

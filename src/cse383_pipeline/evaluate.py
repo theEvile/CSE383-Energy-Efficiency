@@ -24,7 +24,7 @@ def confusion_matrix(y_true: Sequence[str], y_pred: Sequence[str]) -> list[list[
     _check(y_true, y_pred)
     idx = {label: i for i, label in enumerate(CLASS_LABELS)}
     cm = [[0, 0], [0, 0]]
-    for t, p in zip(y_true, y_pred):
+    for t, p in zip(y_true, y_pred, strict=True):
         cm[idx[t]][idx[p]] += 1
     return cm
 

@@ -46,14 +46,19 @@ def plot_confusion_matrix(
 def plot_class_distribution(
     distributions: Mapping[str, Mapping[str, Mapping[str, float]]], output_path: str | Path
 ) -> Path:
-    """``distributions`` maps a partition name (e.g. 'train', 'test') to evaluate.class_distribution output."""
+    """Plot class counts by partition using evaluate.class_distribution output."""
     plt = _pyplot()
     fig, ax = plt.subplots(figsize=(5, 4))
     parts = list(distributions)
     classes = list(next(iter(distributions.values())))
     width = 0.8 / len(classes)
     for k, c in enumerate(classes):
-        ax.bar([i + k * width for i in range(len(parts))], [distributions[p][c]["count"] for p in parts], width, label=c)
+        ax.bar(
+            [i + k * width for i in range(len(parts))],
+            [distributions[p][c]["count"] for p in parts],
+            width,
+            label=c,
+        )
     ax.set_xticks([i + width * (len(classes) - 1) / 2 for i in range(len(parts))], parts)
     ax.set_ylabel("Rows")
     ax.legend()

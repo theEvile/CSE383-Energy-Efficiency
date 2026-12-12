@@ -41,7 +41,10 @@ def render_results_section(results: dict[str, Any] | None) -> str:
         "|---|---|---|---|---|",
     ]
     for name, m in results["models"].items():
-        lines.append(f"| {name} | {m['accuracy']:.4f} | {m['precision']:.4f} | {m['recall']:.4f} | {m['f1']:.4f} |")
+        lines.append(
+            f"| {name} | {m['accuracy']:.4f} | {m['precision']:.4f} | "
+            f"{m['recall']:.4f} | {m['f1']:.4f} |"
+        )
     for name, m in results["models"].items():
         (ll, lh), (a, b), (c, d) = m["labels"], m["confusion_matrix"][0], m["confusion_matrix"][1]
         lines += [

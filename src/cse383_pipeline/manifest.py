@@ -26,7 +26,10 @@ def _package_versions() -> dict[str, str | None]:
     return out
 
 
-def build_run_manifest(config: ProjectConfig | None = None, extra: dict[str, Any] | None = None) -> dict[str, Any]:
+def build_run_manifest(
+    config: ProjectConfig | None = None,
+    extra: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     cfg = config or default_config()
     manifest: dict[str, Any] = {
         "schema_version": 1,
