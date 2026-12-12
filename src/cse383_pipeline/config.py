@@ -71,13 +71,24 @@ class Decisions:
 @dataclass(frozen=True)
 class ProjectConfig:
     seed: int = SEED
-    test_size: float = 0.2
+    test_size: float = 0.25
     cv_folds: int = 5
     project_root: Path = PROJECT_ROOT
     dataset_filename: str = DATASET_FILENAME
     feature_columns: tuple[str, ...] = FEATURE_COLUMNS
     target_column: str = TARGET_COLUMN
     decisions: Decisions = field(default_factory=Decisions)
+
+    def __post_init__(self) -> None:
+        if self.target_column in self.feature_columns:
+            raise ValueError(
+                f"target_column {self.target_column!r} must not appear in feature_columns."
+            )
+        forbidden = set(EXCLUDED_TARGET_COLUMNS) & set(self.feature_columns)
+        if forbidden:
+            raise ValueError(
+                f"Excluded target columns {sorted(forbidden)} must not appear in feature_columns."
+            )
 
     @property
     def raw_dir(self) -> Path:
