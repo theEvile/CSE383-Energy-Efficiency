@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "status": "CANDIDATE - metadata recorded only. Data NOT downloaded, NOT validated, project scope NOT instructor-approved.",
+  "status": "DOWNLOADED, VALIDATED, AND PINNED. Pipeline and training-only path implemented and verified; final test evaluation not run. Instructor confirmations D1-D4 still pending.",
   "known_metadata": {
     "name": "Energy Efficiency (ENB2012)",
     "provider": "UCI Machine Learning Repository",
@@ -19,25 +19,62 @@
   },
   "file": {
     "expected_filename": "ENB2012_data.xlsx",
-    "downloaded": false,
-    "validated": false,
-    "sha256": null,
-    "sha256_note": "Set only after the owner downloads the file and computes the hash with cse383_pipeline.provenance.sha256_file."
+    "downloaded": true,
+    "validated": true,
+    "sha256": "0089fcffc1415e41e2ff63730cca5280efe54fc43d722dfde1b0aaa808e35dc4",
+    "sha256_note": "Verified against the owner-downloaded file with cse383_pipeline.provenance.sha256_file; recomputation will match.",
+    "size_bytes": 76189,
+    "archive_filename": "energy-efficiency-uci-242.zip",
+    "archive_sha256": "499441eee27929a4b00417f58fd8c63c9cc14b8a71520cd0dd27fcb626738351",
+    "sheet_name": "Φύλλο1"
   },
   "unverified_details_from_documentation": {
     "n_instances": 768,
     "n_input_features": 8,
-    "input_features": ["X1", "X2", "X3", "X4", "X5", "X6", "X7", "X8"],
+    "input_features": [
+      "X1",
+      "X2",
+      "X3",
+      "X4",
+      "X5",
+      "X6",
+      "X7",
+      "X8"
+    ],
     "n_responses": 2,
     "missing_values_reported": false
   },
   "needs_verification": [
-    "Exact distribution filename and format inside the UCI download",
-    "Row and column counts after download",
-    "Column names and their meanings against the downloaded file",
-    "Absence of missing values and duplicated rows",
-    "SHA-256 of the owner-verified file",
     "Class balance after the training-median split (ties at the threshold fall in Low)",
-    "Whether the 768 rows derive from a small number of base building shapes (grouped structure and split-leakage risk)"
-  ]
+    "Instructor approval of project scope and evaluation strategy (D1-D4)"
+  ],
+  "engineering_decisions": [
+    "Geometry identity for the split is the exact tuple (X1, X2, X3, X4, X5); 12 distinct groups split 9 train / 3 test with seed 383 and test fraction 0.25; verified overlap 0.",
+    "Threshold fitted on training-partition Y1 only via preprocess.TargetDiscretiser.",
+    "Y2 is neither feature nor label.",
+    "Fixed model parameters: DummyClassifier most_frequent; DecisionTreeClassifier gini, max_depth=3, min_samples_leaf=10, random_state=383.",
+    "Final test evaluation gated on config_frozen=True (train.run_final_evaluation)."
+  ],
+  "verified_details": {
+    "n_instances": 768,
+    "n_columns": 10,
+    "columns": [
+      "X1",
+      "X2",
+      "X3",
+      "X4",
+      "X5",
+      "X6",
+      "X7",
+      "X8",
+      "Y1",
+      "Y2"
+    ],
+    "all_values_finite": true,
+    "missing_values": 0,
+    "duplicate_rows": 0,
+    "distinct_base_geometries_X1_X5": 12,
+    "distinct_full_configurations_X1_X8": 768,
+    "data_sheet": "Φύλλο1"
+  }
 }

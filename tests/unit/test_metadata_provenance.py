@@ -1,5 +1,4 @@
 import hashlib
-import json
 import re
 from pathlib import Path
 
@@ -20,13 +19,14 @@ def test_known_metadata_fields():
     assert re.match(r"^10\.\d{4,9}/\S+$", k["paper_doi"])
 
 
-def test_targets_and_status_are_provisional():
+def test_targets_and_dataset_validation_metadata():
     m = load_metadata(META)
     assert m["task"]["candidate_target"].startswith("Y1")
     assert "classification" in m["task"]["type"]
     assert m["task"]["candidate_excluded_target"].startswith("Y2")
-    assert m["file"]["downloaded"] is False and m["file"]["validated"] is False
-    assert m["file"]["sha256"] is None
+    assert m["file"]["downloaded"] is True
+    assert m["file"]["validated"] is True
+    assert re.fullmatch(r"[0-9a-fA-F]{64}", m["file"]["sha256"])
     assert "simulated" in m["nature_of_data"].lower()
     assert m["needs_verification"]
 
@@ -50,7 +50,7 @@ def test_verify_requires_pinned_hash(tmp_path):
     f = tmp_path / "a.csv"
     f.write_bytes(b"abc")
     with pytest.raises(ProvenanceError, match="No pinned"):
-        verify_file(f, metadata=json.loads(META.read_text(encoding="utf-8")))
+        verify_file(f, metadata={"file": {}})
 
 
 def test_verify_missing_file(tmp_path):

@@ -1,5 +1,6 @@
 """Structure test: every planned file exists and is non-empty (except .gitkeep)."""
 
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -41,5 +42,14 @@ def test_test_dirs_have_tests(rel):
 
 
 def test_no_dataset_committed():
-    raw = [p for p in (ROOT / "data" / "raw").iterdir() if p.name != ".gitkeep"]
-    assert raw == [], "Phase 1 must not contain downloaded data"
+    result = subprocess.run(
+        ["git", "ls-files", "--", "data/raw"],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    tracked = set(result.stdout.splitlines())
+    assert tracked <= {"data/raw/.gitkeep"}, (
+        f"Raw dataset files must remain untracked; found: {sorted(tracked)}"
+    )
