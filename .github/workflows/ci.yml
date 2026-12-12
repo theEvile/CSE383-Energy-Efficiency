@@ -1,0 +1,25 @@
+# Phase 1 placeholder CI. Manual trigger only, so nothing runs until Phase 2.
+# Phase 2 decides the runner (GitHub-hosted or a dedicated repo-scoped self-hosted
+# runner with its own unique name/label) and enables push/pull_request triggers.
+name: ci
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install project with dev tools
+        run: python -m pip install -e ".[dev]"
+      - name: Lint
+        run: python -m ruff check src tests
+      - name: Tests
+        run: python -m pytest -q

@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "status": "CANDIDATE - metadata recorded only. Data NOT downloaded, NOT validated, project scope NOT instructor-approved.",
+  "known_metadata": {
+    "name": "Energy Efficiency (ENB2012)",
+    "provider": "UCI Machine Learning Repository",
+    "uci_dataset_id": 242,
+    "doi": "10.24432/C51307",
+    "paper_doi": "10.1016/j.enbuild.2012.03.003",
+    "license": "CC BY 4.0"
+  },
+  "nature_of_data": "Simulated building configurations with calculated heating and cooling loads. NOT real-world metered consumption from occupied buildings.",
+  "task": {
+    "type": "supervised binary classification (provisional; see PROJECT_DECISIONS.md D1)",
+    "candidate_target": "Y1 (heating load), used only as the source of the Low/High label",
+    "label_definition": "Low if Y1 <= median of the TRAINING partition's Y1, High if Y1 > that threshold; High is the positive class",
+    "candidate_excluded_target": "Y2 (cooling load), unless the approved project scope changes",
+    "scope_status": "PROVISIONAL"
+  },
+  "file": {
+    "expected_filename": "ENB2012_data.xlsx",
+    "downloaded": false,
+    "validated": false,
+    "sha256": null,
+    "sha256_note": "Set only after the owner downloads the file and computes the hash with cse383_pipeline.provenance.sha256_file."
+  },
+  "unverified_details_from_documentation": {
+    "n_instances": 768,
+    "n_input_features": 8,
+    "input_features": ["X1", "X2", "X3", "X4", "X5", "X6", "X7", "X8"],
+    "n_responses": 2,
+    "missing_values_reported": false
+  },
+  "needs_verification": [
+    "Exact distribution filename and format inside the UCI download",
+    "Row and column counts after download",
+    "Column names and their meanings against the downloaded file",
+    "Absence of missing values and duplicated rows",
+    "SHA-256 of the owner-verified file",
+    "Class balance after the training-median split (ties at the threshold fall in Low)",
+    "Whether the 768 rows derive from a small number of base building shapes (grouped structure and split-leakage risk)"
+  ]
+}
