@@ -10,7 +10,7 @@ Pending confirmations D1–D4 in `PROJECT_DECISIONS.md`.
 
 ## Label construction
 
-1. Split rows once into training and test partitions (seeded, `config.SEED`).
+1. Split the 12 distinct (X1-X5) geometry groups once into training (9) and test (3) partitions (seeded, `config.SEED = 383`, test fraction 0.25). Whole groups are kept on one side; no group appears in both partitions.
 2. Threshold = median of Y1 over the **training** rows only.
 3. Low if Y1 <= threshold; High if Y1 > threshold (High is the positive class).
 4. The same threshold labels both training and test rows. The test set never influences it.
@@ -39,7 +39,7 @@ Pending confirmations D1–D4 in `PROJECT_DECISIONS.md`.
 
 - Grouped structure may make the random split optimistic (D4).
 - Simulation-derived values: no real-world measurement noise.
-- Small dataset (documented as 768 rows, unverified): a single test estimate is uncertain and no variability estimate is produced.
+- Small dataset (verified 768 rows, 12 geometries): a single test estimate is uncertain, and no variability estimate is produced.
 - The median-split label hides magnitude and makes rows near the threshold hard to classify.
 - No causal claims from tree splits or feature use.
 

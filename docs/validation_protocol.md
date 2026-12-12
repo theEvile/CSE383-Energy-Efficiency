@@ -5,7 +5,7 @@
 - Split first, then derive anything from data. The Low/High threshold is the median of training Y1 only (`preprocess.TargetDiscretiser.fit_on_split` refuses to fit if training and test indices overlap).
 - The same fixed threshold is applied to training and test targets; it is never recomputed on the test set or the full dataset.
 - Y1 and Y2 are never features. No feature selection, scaling or imputation is fitted on any data.
-- Check for duplicate or near-duplicate rows across the split and for grouped structure (D4).
+- Geometry-grouped split: 12 distinct (X1-X5) groups split 9 train / 3 test; verified cross-partition geometry overlap = 0 (this eliminates the grouped-structure leakage risk entirely; D4 remains about accepting the single-split protocol).
 
 ## 2. Baseline
 

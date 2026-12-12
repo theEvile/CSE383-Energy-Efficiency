@@ -1,6 +1,6 @@
 # Technical Report — Building Energy Efficiency Classification
 
-**Status: SKELETON. No analysis has been run. Every section is to be completed from recorded evidence only. Do not insert results, figures or citations that have not been produced or verified.**
+**Status: pipeline implemented and verified; training-only path exercised; final test evaluation NOT performed.** Results sections remain intentionally blank pending authorization. Every section must be completed from recorded evidence only; do not insert results, figures, or citations that have not been produced or verified.
 
 ## 1. Problem and scope
 _Question, unit of analysis, Low/High label, and why it matters. State that the data are simulated and that instructor confirmation (D1–D3) status is as recorded in PROJECT_DECISIONS.md._

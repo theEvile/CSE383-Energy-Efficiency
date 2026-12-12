@@ -10,7 +10,7 @@ if [ -x "$root/.venv/bin/python" ]; then py="$root/.venv/bin/python"; else py="$
 [ -n "$py" ] || { echo "ERROR: no python3 found." >&2; exit 1; }
 
 case "$cmd" in
-  info)  echo "CSE383 energy-efficiency project (Phase 1 scaffold). Commands: test | train" ;;
+  info)  echo "CSE383 energy-efficiency project. Commands: test | train. Data present; training blocks until D1-D4 are resolved." ;;
   test)  cd "$root" && "$py" -m pytest -q "$@" ;;
   train) PYTHONPATH="$root/src" "$py" -m cse383_pipeline.train "$@" ;;
   *)     echo "Unknown command: $cmd (use info|test|train)" >&2; exit 1 ;;

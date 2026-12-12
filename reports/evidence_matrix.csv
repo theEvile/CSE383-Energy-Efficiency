@@ -1,14 +1,14 @@
 claim_id,claim,evidence_type,source_artifact,command_or_script,seed,dataset_sha256,status,verified_by,notes
-E01,Dataset identity and SHA-256 are recorded and verified,provenance,,src/cse383_pipeline/provenance.py,,,NOT_STARTED,,Dataset not yet downloaded
-E02,Schema and data quality validated (missing values duplicates ranges),validation,,src/cse383_pipeline/validate.py,,,NOT_STARTED,,
+E01,Dataset identity and SHA-256 are recorded and verified,provenance,data/metadata/dataset.json,src/cse383_pipeline/provenance.py,383,0089fcffc1415e41e2ff63730cca5280efe54fc43d722dfde1b0aaa808e35dc4,DONE,,Verified via sha256_file and provenance.verify_file
+E02,Schema and data quality validated (missing values duplicates ranges),validation,data/metadata/dataset.json,src/cse383_pipeline/validate.py,383,0089fcffc1415e41e2ff63730cca5280efe54fc43d722dfde1b0aaa808e35dc4,DONE,,verified_details: 768 rows, 10 cols, 0 missing, 0 dup
 E03,Inclusion and exclusion logic documented and justified,documentation,,,,,NOT_STARTED,,
 E04,Material validity risk (grouped structure split leakage) assessed,analysis,,,,,HOLD,,Depends on decision D4
-E05,Threshold computed from training data only and applied unchanged to train and test,code and test,,tests/unit/test_split_preprocess.py,,,NOT_STARTED,,
+E05,Threshold computed from training data only and applied unchanged to train and test,code and test,tests/unit/test_split_preprocess.py,tests/unit/test_split_preprocess.py,383,0089fcffc1415e41e2ff63730cca5280efe54fc43d722dfde1b0aaa808e35dc4,DONE,,test_threshold_comes_from_training_rows_only + test_changing_test_targets_never_change_threshold
 E06,DummyClassifier baseline defined and evaluated on the same test rows,results,,,,,NOT_STARTED,,
 E07,Decision tree compared with baseline under one protocol and one split,results,,,,,HOLD,,Depends on decision D2
 E08,Class distribution and confusion matrices reported; single-split limitation stated,results,,,,,NOT_STARTED,,No variability estimate with one split
 E09,Final test set evaluated once with a frozen configuration,results,,,,,NOT_STARTED,,
 E10,Conclusion is bounded and limitations are stated,report,,,,,NOT_STARTED,,
-E11,Environment and configuration reproducible,manifest,,src/cse383_pipeline/manifest.py,,,NOT_STARTED,,No lock file until Phase 2
+E11,Environment and configuration reproducible,manifest,requirements-windows.lock; src/cse383_pipeline/manifest.py,src/cse383_pipeline/manifest.py,383,0089fcffc1415e41e2ff63730cca5280efe54fc43d722dfde1b0aaa808e35dc4,IN_PROGRESS,,lock file committed; manifest records split and env; security scan pending
 E12,AI and tool usage disclosed,disclosure,,,,,NOT_STARTED,,
 E13,Track and syllabus scope confirmed by instructor,confirmation,,,,,HOLD,,Decisions D1 D2 D3 D4

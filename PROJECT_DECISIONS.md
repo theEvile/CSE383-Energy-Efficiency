@@ -8,7 +8,10 @@
 - **Label source:** Y1 (heating load)
 - **Task:** binary classification, classes **Low** and **High** (High is the positive class)
 - **Threshold:** median of Y1 over the **training partition only**; Low if Y1 <= threshold, High if Y1 > threshold; the same fixed threshold is applied to training and test targets
-- **Baseline:** `DummyClassifier` (most frequent class)
+- **Split:** geometry-grouped holdout -- whole X1-X5 geometry groups are assigned to one partition; seed 383, test fraction 0.25 (12 groups -> 9 train / 3 test)
+- **Baseline:** `DummyClassifier` (`strategy="most_frequent"`)
+- **Main model:** `DecisionTreeClassifier`, `max_depth=3`, `min_samples_leaf=10`, fixed (not tuned)
+- **Evaluation:** one seeded geometry-grouped split; both models scored once on the same held-out rows; test set untouched until final evaluation
 - **Main model:** `DecisionTreeClassifier`, `max_depth=3`, `min_samples_leaf=10`, fixed (not tuned)
 - **Evaluation:** accuracy, precision, recall, F1, confusion matrix, class distribution; one seeded train/test split; test set untouched until final evaluation
 - **Not used:** Y2 (cooling load) as a feature or label; clustering or other methods
@@ -25,7 +28,7 @@ confirmations below are received, recorded here, and entered in `Decisions` in
 | D1 | Confirm that binary classification built from a median split of Y1 is accepted under Track S (supervised classification/prediction). | HOLD — OWNER/INSTRUCTOR CONFIRMATION REQUIRED |
 | D2 | Confirm that `DummyClassifier` and `DecisionTreeClassifier` are covered by the approved syllabus. | HOLD — OWNER/INSTRUCTOR CONFIRMATION REQUIRED |
 | D3 | Confirm whether any additional LO3 unsupervised evidence is expected for a Track S project. | HOLD — OWNER/INSTRUCTOR CONFIRMATION REQUIRED |
-| D4 | Accept (or change) the single random split, given the validity risk below. | HOLD — OWNER/INSTRUCTOR CONFIRMATION REQUIRED |
+| D4 | Accept (or change) the single geometry-grouped holdout split (whole X1-X5 geometry groups; one test estimate; no variability estimate). | HOLD -- OWNER/INSTRUCTOR CONFIRMATION REQUIRED |
 
 D1–D3 come from the project brief; D4 was added by the scaffold because it affects the
 validity of every reported number.
@@ -35,6 +38,16 @@ Rules while these are open:
 - Do not add clustering or other methods only to make the project look more advanced.
 - Use only methods inside the approved syllabus unless the instructor approves an extension.
 - Training code refuses to run while any gate is closed (`require_decisions_resolved`).
+
+## Engineering decisions already implemented (do not require instructor approval)
+
+Technical choices made in source code and verified by tests; changeable but current:
+
+- Geometry identity for the split is the exact tuple (X1, X2, X3, X4, X5); 12 distinct groups -> 9 train / 3 test with seed 383 and test fraction 0.25. Verified overlap: 0.
+- Threshold fitted on training-partition Y1 only via `preprocess.TargetDiscretiser`.
+- Y2 is neither feature nor label.
+- Fixed model parameters: DummyClassifier most_frequent; DecisionTreeClassifier gini, max_depth=3, min_samples_leaf=10, random_state=383.
+- Final test evaluation gated on `config_frozen=True` (`train.run_final_evaluation`).
 
 ## Material validity risks
 

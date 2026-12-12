@@ -10,8 +10,9 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 
 if ($Command -eq 'info') {
-    Write-Host 'CSE383 energy-efficiency project (Phase 1 scaffold).'
-    Write-Host 'Commands: test | train [--final-evaluation --confirm-frozen]. Blocked until decisions and data are in place.'
+    Write-Host 'CSE383 energy-efficiency project.'
+    Write-Host 'Commands: test | train [--final-evaluation --confirm-frozen].'
+    Write-Host 'Data present and validated; training blocks until decision gates D1-D4 are resolved.'
     exit 0
 }
 if ($Command -eq 'test') {

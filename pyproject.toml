@@ -1,5 +1,4 @@
-# Phase 1 specification only. No lock file is committed: dependency resolution and
-# locking happen in Phase 2, once the Python runtime and compatibility are verified.
+# Dependency versions are pinned in requirements-windows.lock (Windows / Python 3.11). Runtime and dev dependencies are declared here; the lock file is the authoritative resolved set.
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"

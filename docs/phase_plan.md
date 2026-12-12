@@ -20,7 +20,9 @@
 - Download the dataset manually; pin SHA-256; verify the data dictionary.
 - Run validation and inspect grouped structure and duplicates.
 
-## Phase 4 — fit and evaluate
+## Phase 4 -- fit and evaluate
+
+Geometry-grouped holdout implemented: 12 distinct (X1-X5) geometries split 9 train / 3 test with seed 383 and test fraction 0.25. Verified cross-partition geometry overlap = 0. The 12 geometry keys and their partition assignment are recorded in every run manifest (`manifest.build_split_record`).
 
 - Fit DummyClassifier and DecisionTreeClassifier on the training partition (threshold from training Y1 only).
 - Freeze the configuration; score both models once on the same test rows.
